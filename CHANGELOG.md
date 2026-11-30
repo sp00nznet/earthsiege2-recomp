@@ -5,6 +5,32 @@ versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- `--play` no longer faults in the sim's palette code. The fault came from the
+  sim's own full-screen switch (command 0x21C: its preferences and the
+  cockpit's top-right button). The switch sets its full-screen flag and then
+  makes DirectDraw. When DirectDraw fails, the game posts WM_QUIT but never
+  clears the flag, so its next palette change went to a DirectDraw palette
+  that was never made. The host now clears the flag and drops that WM_QUIT,
+  and the switch becomes the presenter's borderless fullscreen.
+
+### Added
+- The window is the shared presenter (pcrecomp `runtime/present`) in both
+  programs. You can resize it, and the picture scales: sharp, smooth, CRT,
+  nearest or integer. Fullscreen is borderless. F10 (or a right-click on the
+  bars) opens the settings, which are kept in `earthsiege2.ini` beside the
+  programs. The game's blits land in an 8-bit screen, so its dirty-rectangle
+  updates (the shell blits `right x bottom`, past its DIB) are composed as
+  GDI did. `--classic` gives the original window.
+- An Xbox pad is the game's joystick (winmm's `joyGetPosEx`). The left stick
+  turns the HERC and works a throttle that stays put (LB is all stop). The
+  right stick twists and tilts the torso. A fires (the sim's button 1), and
+  the other buttons are 2-10 for the sim's F11 control screen.
+  `--fake-pad LX,LY,RX,RY,BUTTONS` holds a pad state for tests.
+- CD music: MCI cdaudio, answered from your disc's BIN/CUE (`[music] cue` in
+  the ini, else a `.cue` in the game folder or the folder above it) and played
+  through waveOut.
+
 ## [0.1.0] - 2026-11-20
 
 ### Changed

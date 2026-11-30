@@ -21,6 +21,7 @@ endif()
 
 set(PCRECOMP "${CMAKE_SOURCE_DIR}/../pcrecomp" CACHE PATH "pcrecomp checkout")
 include(${PCRECOMP}/cmake/pcrecomp_gen.cmake)
+include(${PCRECOMP}/cmake/pcrecomp_present.cmake)
 set_source_files_properties(src/runtime/host.c PROPERTIES COMPILE_OPTIONS "/W3")
 
 # One host per game executable; both are based at 0x00400000.
@@ -38,6 +39,7 @@ foreach(m shell sim)
     ${PCRECOMP}/runtime/recomp32/recomp_trace.c
   )
   pcrecomp_gen_sources(es2${m} DIR ${CMAKE_SOURCE_DIR}/src/recomp/gen/${m})
+  pcrecomp_present(es2${m})            # the window: the shared presenter
   target_include_directories(es2${m} PRIVATE
     src/runtime src/recomp/gen/${m} ${PCRECOMP}/runtime/native32 ${PCRECOMP}/runtime/recomp32)
   target_compile_definitions(es2${m} PRIVATE ES2_EXE="${exe}" RECOMP_RETADDR=0u _CRT_SECURE_NO_WARNINGS

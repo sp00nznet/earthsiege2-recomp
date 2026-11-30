@@ -44,6 +44,10 @@ es2shell --play [host options]                the whole game (ES.EXE's loop)
 es2shell|es2sim --run [host options] [game switches]   one program
   --headless            on a private desktop nothing reaches your screens (muted)
   --skip-movies         end every movie at once
+  --classic             the original window (no presenter, no pad)
+  --scale NAME          sharp, smooth, crt, nearest or integer (and --fullscreen,
+                        --windowed, --vsync 0|1, --gdi, --no-pad: the presenter's)
+  --fake-pad LX,LY,RX,RY,BUTTONS   hold a pad in that state (tests)
   --shot S FILE.bmp     a screenshot S seconds in (repeatable)
   --record FILE.mp4     every presented frame (ffmpeg on PATH)
   --key VK@S[+HOLD]     press a key S seconds in, held HOLD seconds
@@ -52,7 +56,11 @@ es2shell|es2sim --run [host options] [game switches]   one program
 ```
 
 The sim alone, on the mission the shell last set up:
-`build\es2sim.exe dummy -eggplant -X2 -R0 --run`.
+`build\es2sim.exe dummy -eggplant -X2 -R0 --run`. The game keeps only its
+first few arguments, and with many it fails to start (an empty message box).
+So put the host's options in `ES2_OPTS` when there are more than a few, as
+`--play` does for its children:
+`set ES2_OPTS=--headless --shot 30 a.bmp --click 593,16@20`.
 
 `tools/br.sh NAME [args]` (Git Bash) is the dev loop: build, then one
 headless run with its log in `work\NAME.log`.

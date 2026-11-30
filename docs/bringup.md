@@ -98,3 +98,59 @@ and throttle it up (`--key 0x26@25+8`: 99 km/h).
 
 The SOS library (`sos9503.dll`, `soslibs3.dll`) loads natively. Music is CD
 audio (MCI cdaudio), absent with no disc in a drive.
+
+## The palette fault in --play (the full-screen switch)
+
+With the shell's scripted clicks replayed into the sim, it faulted reading
+address 0 in `sub_00465BC0`, its palette update. The palette object was fine.
+The sim's full-screen flag `[0x4D25E2]` was 1, and the DirectDraw object,
+primary and palette (`[0x4D3794]`, `[0x4D3798]`, `[0x4D37A0]`) were all 0.
+The click at 593,16 had hit the cockpit's top-right button: the sim's command
+0x21C, its full-screen switch (`sub_004666C4`).
+
+The switch sets the flag first and then makes DirectDraw
+(`sub_00466488`: `DirectDrawCreate`, `SetCooperativeLevel(0x57)`). When that
+fails, it shows the window and posts WM_QUIT, but never clears the flag. The
+next palette change then took the DirectDraw branch, through a palette never
+made. On the 1996 machine DirectDraw at 640x480x8 worked; here it does not.
+
+The host's `DirectDrawCreate` (the sim imports it for nothing else) sees the
+flag set and treats the call as the switch. It clears the flag, drops the
+WM_QUIT that follows, and toggles the presenter's borderless fullscreen
+(`--classic`: nothing). The game stays on its window and its DIB.
+
+## The window
+
+The shell clears its window by stretching 10x10 of its DIB over all of it,
+and updates dirty rectangles with `BitBlt(x, y, right, bottom)`, a width and
+height that run past its 640x480 DIB (GDI clips it). So the presenter is not
+fed the source rectangle. Each blit lands at its destination in a 640x480
+8-bit screen, clipped and nearest-neighbour, and that screen is shown,
+coloured by the DIB's colour table. The sim stretches 640x480 of its
+1280x960 DIB to the window each frame.
+
+The game is told its window is 640x480 at the screen's origin
+(`GetClientRect`, `ClientToScreen`, `GetSystemMetrics`), its moves and
+`ClipCursor` are ignored, and the cursor it reads is where its last mouse
+message was, in frame pixels (the presenter maps them).
+
+## The pad
+
+The sim reads `joyGetPosEx` each frame: X turns the HERC, Y sets the speed
+(0 is full ahead), and button 1 fires. Z and R do nothing that we found
+(`--fake-pad` runs: Z at either end left the speed at 0). The torso is on
+keys (J, K, I, M), so the right stick presses them.
+
+## The music
+
+The sim opens cdaudio (`MCI_OPEN`, type string "cdaudio") and plays track 2
+in mission 1 with notify. When the track ends it closes, opens again and
+plays it again. Raw CD audio in the BIN is 44.1 kHz 16-bit stereo, so the
+tracks go to `waveOut` as they are. The shell opens cdaudio too (music
+on/off is in its preferences).
+
+## Running on netlab
+
+The test VMs run the hosts from a scheduled task in the desktop session
+(netlab's way), with the game's switches up to `--run` on the command line
+and the host's options in `ES2_OPTS`.

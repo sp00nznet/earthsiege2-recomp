@@ -20,6 +20,8 @@ writable folder: the whole disc, `DBSIM.EXE`, `VSHELL.EXE`, `VOL\`, `AVI\`,
 `DATA\` and the rest. Nothing from the game is in this repository or
 downloaded for you, and no generated source: the lifted C is made on your
 machine into the gitignored `src/recomp/gen/`. Windows only for now.
+For the music, keep the disc's BIN/CUE image (its audio tracks) in that
+folder or the one above it.
 
 ### The setup scripts
 
@@ -38,10 +40,48 @@ Building by hand and the command line are in
 **[docs/building.md](docs/building.md)**. `setup.sh` only says there is no
 Linux or macOS build yet.
 
+## What the remaster adds
+
+Everything here is on by default; `--classic` gives the original window.
+
+- **The window is yours.** The shared presenter (pcrecomp `runtime/present`)
+  draws both the shell and the sim. Resize the window and the picture scales:
+  sharp-bilinear, smooth, CRT, nearest or integer. **Alt+Enter** gives
+  borderless fullscreen, and so does the game's own full-screen switch. The
+  settings are kept in `earthsiege2.ini` beside the programs. In the shell
+  **F12** cycles the scaling, **F11** toggles fullscreen and **F10** opens the
+  settings. In the sim F9, F11 and F12 stay the game's (left view and its
+  preferences). There F10, its right view, opens the settings, whose first
+  item sends F10 on; a right-click on the bars opens them too.
+- **The pad.** An Xbox controller is the game's joystick:
+  - the left stick turns the HERC and its up and down work the throttle,
+    which stays where you leave it (LB is all stop);
+  - the right stick twists and tilts the torso;
+  - A fires;
+  - the rest are buttons 2-10 for the sim's F11 control screen.
+- **The music.** The CD's six audio tracks play in missions as they did from
+  the disc. The host reads them from your disc's BIN/CUE: a `.cue` in the game
+  folder or the folder above it, or `[music] cue = D:\es2\EarthSiege 2.cue` in
+  `earthsiege2.ini`.
+- **No crash on the full-screen switch.** The 1996 full-screen mode (DirectDraw
+  at 640x480x8) fails on today's Windows, and the game then quit, or faulted in
+  its palette code. Its switch is the presenter's fullscreen now.
+
+| | |
+|---|---|
+| ![The presenter: the sim, driven with the pad](docs/screenshots/presenter-pad.png) | ![The right stick twisting the torso](docs/screenshots/pad-torso.png) |
+
+**Not (yet):**
+- **Hi-res.** The sim's 3D takes a view size, but its 2D is laid out on a
+  320x240 grid and the art comes at 320x240 and 640x480 only. The
+  [ROADMAP](ROADMAP.md) has the route.
+- **The movies.** They are Indeo 3, which has no decoder on today's Windows
+  and no MIT-licensed one, so `--skip-movies` stays.
+
 ## Status
 
-**v0.1.0-dev, early.** In game in mission 1: the HERC walks and turns under
-keyboard control.
+**v0.1.0-dev, early.** In game in mission 1: the HERC walks, turns and fires,
+from the keyboard or a pad, in a scalable window with the CD's music.
 
 | Stage | State |
 |---|---|
@@ -49,11 +89,12 @@ keyboard control.
 | Lift | Borland C++ 4.5/5.0: shell 4,142 entries, sim 6,204, 0 errors; pcrecomp `disasm32` and `drive32`, no IDA |
 | Hosts | every import bound; the Borland runtime (`cw3220.dll`, `bwcc32.dll`) and the sound library (`sos9503.dll`) load natively |
 | Shell | intro, main menu, new pilot, hangar, mission 1 briefing, Rock & Roll |
-| Sim | mission 1: the 3D terrain, cockpit, HUD, scanner and map; arrow keys turn and throttle |
-| `--play` | the shell hands over to the sim; with scripted clicks replayed into the sim it faulted once in its palette code ([ROADMAP](ROADMAP.md)) |
-| Movies | Indeo 3, which current Windows can't decode; `--skip-movies` ends each at once |
-| Sound | the game's own SOS library; CD audio music is absent |
-| Headless | `--headless`, `--shot`, `--record`: a private desktop, frames from the game's 8-bit DIB |
+| Sim | mission 1: the 3D terrain, cockpit, HUD, scanner and map; the keys or a pad turn, throttle, twist the torso and fire |
+| `--play` | the shell hands over to the sim, with scripted input too (the palette fault was the sim's full-screen switch: [docs/bringup.md](docs/bringup.md)) |
+| Window | the shared presenter: scaling, borderless fullscreen, F10 settings, `earthsiege2.ini`; `--classic` for the original |
+| Movies | Indeo 3, which current Windows can't decode (and no MIT-licensed decoder exists); `--skip-movies` ends each at once |
+| Sound | the game's own SOS library; CD music from your disc's BIN/CUE |
+| Headless | `--headless`, `--shot`, `--record`, `--fake-pad`: a private desktop, frames from the game's 8-bit screen |
 | Setup.cmd | tested from a fresh clone to the shortcut |
 | Conformance harness | none yet |
 
