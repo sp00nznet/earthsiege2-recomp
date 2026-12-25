@@ -6,7 +6,7 @@ this repository (`src/runtime/host.c`, `tools/catalog.py`); pcrecomp
 
 ## The copy of the game
 
-The archive.org item is a BIN/CUE: one MODE1/2352 data track and six CD audio
+The disc image is a BIN/CUE: one MODE1/2352 data track and six CD audio
 tracks (the music). The data track's 2048-byte user data, read sector by
 sector, is an ISO 9660 image that 7-Zip unpacks. No copy protection: no
 SafeDisc, no driver, and the only CD check is the shell finding `avi\pt1.avi`
